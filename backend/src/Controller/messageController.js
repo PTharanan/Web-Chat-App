@@ -5,7 +5,7 @@ import ApiResponse from "../utils/ApiResponse.js"
 // Send message  to a specific user
 export const sendMessage = async (req, res) => {
     try {
-        const { text } = req.body;
+        const { text } = req.validatedData;
         const { id: receiverId } = req.params;
         const senderId = req.user.id;
         const newMessage = new Message({
