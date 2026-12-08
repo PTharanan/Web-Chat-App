@@ -14,7 +14,9 @@ const messageSchema = new mongoose.Schema(
         },
         text: {
             type: String,
-            require: true
+            require: true,
+            minlength: [1, "Message cannot be empty"],
+            maxlength: [2000, "Message cannot exceed 2000 characters"],
         }
     },
     { timestamps: true }
