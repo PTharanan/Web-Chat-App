@@ -11,5 +11,6 @@ route.get("/users", auth, getUserByName)
 route.post("/register", registrationGuard, validateUsername, validateEmail, validatePassword, addNewUser)
 route.post("/login", loginRateLimiter, validateUsername, validatePassword, loginUser)
 route.post("/logout", logoutUser)
+route.get("/check", auth, (req, res) => res.status(200).json(req.user));
 
 export default route

@@ -1,6 +1,7 @@
 import Message from "../Model/messageSchema.js"
 import User from "../Model/userSchema.js"
 import ApiResponse from "../utils/ApiResponse.js"
+import mongoose from "mongoose";
 
 // Send message  to a specific user
 export const sendMessage = async (req, res) => {
@@ -8,6 +9,21 @@ export const sendMessage = async (req, res) => {
         const { text } = req.validatedData;
         const { id: receiverId } = req.params;
         const senderId = req.user.id;
+
+        if (!mongoose.Types.ObjectId.isValid(receiverId)) {
+            return res.status(400).json(new ApiResponse(400, "Invalid receiver ID format"));
+        }
+
+        if (senderId.toString() === receiverId.toString()) {
+            return res.status(400).json(new ApiResponse(400, "Cannot send message to yourself"))
+        }
+
+        const reciverExist = await User.exists({ _id: receiverId });
+
+        if (!reciverExist) {
+            return res.status(404).json(new ApiResponse(404, "Reciver not found"))
+        }
+
         const newMessage = new Message({
             senderId,
             receiverId,
