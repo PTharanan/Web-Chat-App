@@ -120,3 +120,33 @@ export const validateEmail = (req, res, next) => {
 
     next();
 };
+
+export const validateProfilePic = (req, res, next) => {
+    const { profilePic } = req.body || {};
+    const maxProfilePicBytes = 5 * 1024 * 1024;
+    const imageDataUrl = typeof profilePic === "string"
+        ? profilePic.match(/^data:image\/(jpeg|png|webp);base64,/i)
+        : null;
+
+    if (!imageDataUrl) {
+        return res.status(400).json(new ApiResponse(
+            400,
+            "Profile picture must be a JPEG, PNG, or WebP image data URL"
+        ));
+    }
+
+    const base64Image = profilePic.slice(imageDataUrl[0].length);
+    const paddingLength = base64Image.endsWith("==") ? 2 : base64Image.endsWith("=") ? 1 : 0;
+    const imageSizeBytes = Math.floor(base64Image.length * 3 / 4) - paddingLength;
+
+    if (imageSizeBytes >= maxProfilePicBytes) {
+        return res.status(400).json(new ApiResponse(400, "Profile picture must be smaller than 5 MB"));
+    }
+
+    req.validatedData = {
+        ...req.validatedData,
+        profilePic
+    };
+
+    next();
+};

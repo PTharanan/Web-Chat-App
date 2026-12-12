@@ -15,10 +15,18 @@ const app = express()
 const server = http.createServer(app)
 // const io = createSocketServer(server);
 let shutdownStarted = false;
+const defaultJsonParser = express.json();
+const profilePicJsonParser = express.json({ limit: "7mb" });
 
 app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }))
 app.use(cookieParser())
-app.use(express.json())
+
+// Allow larger base64 profile pictures without increasing the JSON limit for other routes.
+app.use((req, res, next) => {
+  const isProfilePicUpdate = req.method === "PUT" && req.path === "/api/auth/update-profile";
+  const jsonParser = isProfilePicUpdate ? profilePicJsonParser : defaultJsonParser;
+  return jsonParser(req, res, next);
+})
 const port = Number(ENV.PORT)
 
 app.use("/api/auth", authRoute)
