@@ -22,7 +22,7 @@ export const validateMessageText = (req, res, next) => {
         });
     }
 
-    if (cleanMessageText.length <= 1 || cleanMessageText.length >= 2000) {
+    if (cleanMessageText.length < 1 || cleanMessageText.length > 2000) {
         return res.status(400).json({
             status: "error",
             message: "Message must be between 1 and 2000 characters",

@@ -16,7 +16,7 @@ const server = http.createServer(app)
 // const io = createSocketServer(server);
 let shutdownStarted = false;
 
-app.use(cors())
+app.use(cors({ origin: ENV.CLIENT_URL, credentials: true }))
 app.use(cookieParser())
 app.use(express.json())
 const port = Number(ENV.PORT)

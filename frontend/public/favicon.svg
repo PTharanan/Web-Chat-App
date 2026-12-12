@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bubbleGradient" x1="24" y1="256" x2="488" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#08C8F8"/>
+      <stop offset="0.52" stop-color="#258BFF"/>
+      <stop offset="1" stop-color="#6257F6"/>
+    </linearGradient>
+    <linearGradient id="dotsGradient" x1="112" y1="256" x2="400" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#16BDF8"/>
+      <stop offset="0.52" stop-color="#3286FA"/>
+      <stop offset="1" stop-color="#5368F7"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Speech bubble outline with an integrated, softly rounded tail -->
+  <path
+    d="M256 27
+       C382.5 27 485 129.5 485 256
+       C485 382.5 382.5 485 256 485
+       C214.2 485 174.8 473.8 140.8 454.2
+       L29 487
+       L60.8 373.8
+       C39.3 339.2 27 299.1 27 256
+       C27 129.5 129.5 27 256 27Z"
+    stroke="url(#bubbleGradient)"
+    stroke-width="28"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Three balanced conversation dots -->
+  <circle cx="143" cy="256" r="30" fill="url(#dotsGradient)"/>
+  <circle cx="256" cy="256" r="30" fill="url(#dotsGradient)"/>
+  <circle cx="369" cy="256" r="30" fill="url(#dotsGradient)"/>
+</svg>
