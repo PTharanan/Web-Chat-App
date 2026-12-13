@@ -43,4 +43,16 @@ export const useChatStore = create((set, get) => ({
             set({ isUsersLoading: false });
         }
     },
+
+    getMessagesBuUserId: async (userId) => {
+        set({ isMessagesLoading: true });
+        try {
+            const res = await axiosInstance.get(`/messages/${userId}`)
+            set({ messages: res.data.data });
+        } catch (error) {
+            toast.error(error.response?.data?.message || "Unable to load message");
+        } finally {
+            set({ isMessagesLoading: false });
+        }
+    },
 }))
