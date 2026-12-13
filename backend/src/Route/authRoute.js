@@ -1,7 +1,7 @@
 import express from "express"
 import { auth } from "../middleware/authMiddleware.js"
-import { getUserByName, addNewUser, loginUser, logoutUser } from "../Controller/userController.js"
-import { validateUsername, validatePassword, validateEmail } from "../validations/userValidation.js"
+import { getUserByName, getCurrentUser, addNewUser, loginUser, logoutUser, updateProfile } from "../Controller/userController.js"
+import { validateUsername, validatePassword, validateEmail, validateProfilePic } from "../validations/userValidation.js"
 import { loginRateLimiter } from "../middleware/rateLimiter.js";
 import { registrationGuard } from "../middleware/registrationMiddleware.js";
 import { ENV } from "../utils/env.js";
@@ -17,6 +17,7 @@ route.get("/users", auth, getUserByName)
 route.post("/register", registrationGuard, validateUsername, validateEmail, validatePassword, addNewUser)
 route.post("/login", loginRateLimiter, validateUsername, validatePassword, loginUser)
 route.post("/logout", logoutUser)
-route.get("/check", auth, (req, res) => res.status(200).json(req.user));
+route.get("/check", auth, getCurrentUser);
+route.put("/update-profile", auth, validateProfilePic, updateProfile);
 
 export default route

@@ -4,9 +4,11 @@ import toast from "react-hot-toast";
 
 export const useAuthStore = create((set) => ({
     authUser: null,
+    onlineUsers: [],
     isCheckingAuth: true,
     isSigningUp: false,
     isLoggingIn: false,
+    isUpdateProfile: false,
 
     checkAuth: async () => {
         try {
@@ -44,7 +46,7 @@ export const useAuthStore = create((set) => ({
 
         try {
             const res = await axiosInstance.post("/auth/login", data);
-            set({authUser: res.data})
+            set({ authUser: res.data.data })
             toast.success("Login sucessfully!")
 
         } catch (error) {
@@ -60,12 +62,27 @@ export const useAuthStore = create((set) => ({
 
         try {
             await axiosInstance.post("/auth/logout");
-            set({authUser: null})
+            set({ authUser: null })
             toast.success("Logout sucessfully!")
 
         } catch (error) {
             toast.error(error.response?.data?.message || "Unable to logout account")
             console.error("Error in logout:", error);
+        }
+    },
+
+    updateProfile: async (data) => {
+        set({ isUpdateProfile: true })
+
+        try {
+            const res = await axiosInstance.put("/auth/update-profile", data);
+            set({ authUser: res.data.data });
+            toast.success("Profile updated successfully");
+        } catch (error) {
+            console.error("Error in update profile:", error);
+            toast.error(error.response?.data?.message || "Unable to update profile");
+        } finally {
+            set({ isUpdateProfile: false })
         }
     },
 }));

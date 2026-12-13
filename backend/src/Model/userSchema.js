@@ -16,6 +16,14 @@ const userSchema = new mongoose.Schema(
             unique: true,
             trim: true
         },
+        profilePic: {
+            type: String,
+            default: "",
+        },
+        profilePicPublicId: {
+            type: String,
+            default: "",
+        },
         password: {
             type: String,
             required: [true, "Password is required"]

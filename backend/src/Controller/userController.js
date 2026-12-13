@@ -4,6 +4,7 @@ import jwt from "jsonwebtoken"
 import ApiResponse from "../utils/ApiResponse.js"
 import { enqueueWelcomeEmail } from "../queues/emailQueue.js"
 import { ENV } from "../utils/env.js"
+import cloudinary from "../utils/cloudinary.js";
 
 const getAuthCookieOptions = () => {
     const isProduction = ENV.NODE_ENV === "production";
@@ -13,6 +14,40 @@ const getAuthCookieOptions = () => {
         secure: isProduction,
         sameSite: isProduction ? "none" : "lax"
     };
+};
+
+const getCloudinaryPublicId = (secureUrl) => {
+    if (typeof secureUrl !== "string" || !ENV.CLOUDINARY_CLOUD_NAME) {
+        return null;
+    }
+
+    try {
+        const url = new URL(secureUrl);
+        const expectedPath = `/${ENV.CLOUDINARY_CLOUD_NAME}/image/upload/`;
+        if (
+            url.protocol !== "https:" ||
+            url.hostname !== "res.cloudinary.com" ||
+            !url.pathname.startsWith(expectedPath)
+        ) {
+            return null;
+        }
+
+        const pathParts = url.pathname
+            .slice(expectedPath.length)
+            .split("/")
+            .map((part) => decodeURIComponent(part));
+        const versionIndex = pathParts.findIndex((part) => /^v\d+$/.test(part));
+        const publicIdParts = versionIndex >= 0 ? pathParts.slice(versionIndex + 1) : pathParts;
+        const lastPart = publicIdParts.pop();
+        if (!lastPart) {
+            return null;
+        }
+
+        const fileName = lastPart.replace(/\.[^.]+$/, "");
+        return [...publicIdParts, fileName].filter(Boolean).join("/") || null;
+    } catch {
+        return null;
+    }
 };
 
 export const findUserByUsername = async (username, selectFields = "_id") => {
@@ -44,6 +79,28 @@ export const getUserByName = async (req, res) => {
     } catch (error) {
         console.error(`UserController GetUserByName error: ${error.message}`)
         return res.status(500).json(new ApiResponse(500, "Failed to Get all users"))
+    }
+}
+
+export const getCurrentUser = async (req, res) => {
+    try {
+        const user = await User.findById(req.user.id)
+            .select("username email profilePic")
+            .lean();
+
+        if (!user) {
+            return res.status(404).json(new ApiResponse(404, "User not found"));
+        }
+
+        return res.status(200).json({
+            id: user._id.toString(),
+            username: user.username,
+            email: user.email,
+            profilePic: user.profilePic || ""
+        });
+    } catch (error) {
+        console.error("UserController getCurrentUser error:", error);
+        return res.status(500).json(new ApiResponse(500, "Failed to get current user"));
     }
 }
 
@@ -96,7 +153,7 @@ export const loginUser = async (req, res) => {
     try {
         const { username, password } = req.validatedData
 
-        const user = await findUserByUsername(username, "username password loginAttempts lockUntil")
+        const user = await findUserByUsername(username, "username email password profilePic loginAttempts lockUntil")
 
         if (!user) {
             return res.status(401).json(new ApiResponse(401, "Invalid Username or Password"));
@@ -164,7 +221,12 @@ export const loginUser = async (req, res) => {
                 ...getAuthCookieOptions(),
                 maxAge: ENV.COOKIE_EXPIRES_DAYS,
             })
-            .json(new ApiResponse(200, "Successfully login user", { username: user?.username }));
+            .json(new ApiResponse(200, "Successfully login user", {
+                id: user._id.toString(),
+                username: user.username,
+                email: user.email,
+                profilePic: user.profilePic || ""
+            }));
 
     } catch (error) {
         console.error(`UserController loginUser error: ${error.message}`)
@@ -178,5 +240,59 @@ export const logoutUser = (_, res) => {
         .json(new ApiResponse(200, "Successfully logout"));
 }
 
+export const updateProfile = async (req, res) => {
+    try {
+        const { profilePic } = req.validatedData;
+        const userId = req.user.id;
+        const currentUser = await User.findById(userId)
+            .select("profilePic profilePicPublicId")
+            .lean();
 
+        if (!currentUser) {
+            return res.status(404).json(new ApiResponse(404, "User not found"));
+        }
+
+        const uploadResponse = await cloudinary.uploader.upload(profilePic);
+
+        const updatedUser = await User.findByIdAndUpdate(
+            userId,
+            {
+                profilePic: uploadResponse.secure_url,
+                profilePicPublicId: uploadResponse.public_id
+            },
+            { returnDocument: "after", runValidators: true }
+        );
+
+        if (!updatedUser) {
+            return res.status(404).json(new ApiResponse(404, "User not found"));
+        }
+
+        const oldPublicId = currentUser.profilePicPublicId || getCloudinaryPublicId(currentUser.profilePic);
+        if (oldPublicId && oldPublicId !== uploadResponse.public_id) {
+            try {
+                const deletion = await cloudinary.uploader.destroy(oldPublicId);
+                if (deletion.result !== "ok" && deletion.result !== "not found") {
+                    throw new Error(`Unexpected Cloudinary deletion result: ${deletion.result}`);
+                }
+            } catch (error) {
+                console.error(`Failed to delete old profile image ${oldPublicId}:`, error);
+                return res.status(502).json(new ApiResponse(
+                    502,
+                    "Profile picture updated, but the previous image could not be deleted",
+                    { profilePic: updatedUser.profilePic }
+                ));
+            }
+        }
+
+        return res.status(200).json(new ApiResponse(200, "Profile picture updated", {
+            id: updatedUser._id.toString(),
+            username: updatedUser.username,
+            email: updatedUser.email,
+            profilePic: updatedUser.profilePic
+        }));
+    } catch (error) {
+        console.error("Error in update profile:", error);
+        return res.status(500).json(new ApiResponse(500, "Failed to update profile picture"));
+    }
+};
 
