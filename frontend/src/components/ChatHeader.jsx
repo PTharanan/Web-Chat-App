@@ -6,7 +6,8 @@ import { XIcon } from "lucide-react";
 const ChatHeader = () => {
 
     const { selectedUser, setSelectedUser } = useChatStore()
-    const { isOnline } = useAuthStore()
+    const { onlineUsers } = useAuthStore()
+    const isOnline = onlineUsers.includes(selectedUser._id)
 
     useEffect(() => {
         const handleEsKey = (event) => {

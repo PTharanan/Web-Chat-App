@@ -2,11 +2,13 @@ import Message from "../Model/messageSchema.js"
 import User from "../Model/userSchema.js"
 import ApiResponse from "../utils/ApiResponse.js"
 import mongoose from "mongoose";
+import cloudinary from "../utils/cloudinary.js";
+import { getReceiverSocketId, io } from "../utils/socket.js";
 
 // Send message  to a specific user
 export const sendMessage = async (req, res) => {
     try {
-        const { text } = req.validatedData;
+        const { text, image } = req.validatedData;
         const { id: receiverId } = req.params;
         const senderId = req.user.id;
 
@@ -24,12 +26,22 @@ export const sendMessage = async (req, res) => {
             return res.status(404).json(new ApiResponse(404, "Reciver not found"))
         }
 
+        const uploadResponse = image
+            ? await cloudinary.uploader.upload(image)
+            : null;
         const newMessage = new Message({
             senderId,
             receiverId,
-            text
+            text,
+            image: uploadResponse?.secure_url
         })
         await newMessage.save();
+
+        const receiverSocketId = getReceiverSocketId(receiverId)
+        if (receiverSocketId) {
+            io.to(receiverSocketId).emit("newMessage", newMessage)
+        }
+
         res.status(201).json(new ApiResponse(201, "Messages successfully send", newMessage))
     } catch (error) {
         console.error(`MessageController sendMessge error: ${error.message}`)

@@ -22,10 +22,10 @@ export const validateMessageText = (req, res, next) => {
         });
     }
 
-    if (cleanMessageText.length < 1 || cleanMessageText.length > 2000) {
+    if (cleanMessageText.length > 2000) {
         return res.status(400).json({
             status: "error",
-            message: "Message must be between 1 and 2000 characters",
+            message: "Message cannot exceed 2000 characters",
             data: null
         });
     }
@@ -34,6 +34,40 @@ export const validateMessageText = (req, res, next) => {
     req.validatedData = {
         ...req.validatedData,
         text: cleanMessageText
+    };
+
+    next();
+};
+
+export const validateMessageImage = (req, res, next) => {
+    const { image } = req.body || {};
+    if (image === undefined || image === null || image === "") {
+        return next();
+    }
+
+    const maxMessageImageBytes = 15 * 1024 * 1024;
+    const imageDataUrl = typeof image === "string"
+        ? image.match(/^data:image\/(jpeg|png|webp);base64,/i)
+        : null;
+
+    if (!imageDataUrl) {
+        return res.status(400).json(new ApiResponse(
+            400,
+            "Message image must be a JPEG, PNG, or WebP image data URL"
+        ));
+    }
+
+    const base64Image = image.slice(imageDataUrl[0].length);
+    const paddingLength = base64Image.endsWith("==") ? 2 : base64Image.endsWith("=") ? 1 : 0;
+    const imageSizeBytes = Math.floor(base64Image.length * 3 / 4) - paddingLength;
+
+    if (imageSizeBytes >= maxMessageImageBytes) {
+        return res.status(400).json(new ApiResponse(400, "Message image must be smaller than 15 MB"));
+    }
+
+    req.validatedData = {
+        ...req.validatedData,
+        image
     };
 
     next();
