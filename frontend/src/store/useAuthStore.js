@@ -18,8 +18,16 @@ export const useAuthStore = create((set, get) => ({
     checkAuth: async () => {
         try {
             const res = await axiosInstance.get("/auth/check");
-            set({ authUser: res.data });
-            get().connectSocket()
+            const user = res.data;
+
+            // Do not treat an HTML fallback page (or any malformed response) as
+            // an authenticated user when the API URL is configured incorrectly.
+            if (!user || typeof user !== "object" || !user.id) {
+                throw new Error("Invalid authentication response");
+            }
+
+            set({ authUser: user });
+            get().connectSocket();
         } catch (error) {
             if (error.response?.status !== 401) {
                 console.error("Error in authCheck: ", error);
@@ -65,7 +73,7 @@ export const useAuthStore = create((set, get) => ({
         }
     },
 
-    logout: async (data) => {
+    logout: async () => {
 
         try {
             await axiosInstance.post("/auth/logout");
