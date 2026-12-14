@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+    background: #0f172a;
+}
+
+body {
+    min-width: 320px;
+}
+
+button, input {
+    -webkit-tap-highlight-color: transparent;
+}
+
 @property --border-angle {
     inherits: false;
     initial-value: 0deg;

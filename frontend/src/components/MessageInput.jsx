@@ -54,7 +54,7 @@ const MessageInput = () => {
   };
 
   return (
-    <div className="p-4 border-t border-slate-700/50">
+    <div className="shrink-0 border-t border-slate-700/50 bg-slate-900/80 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4">
       {imagePreview && (
         <div className="max-w-3xl mx-auto mb-3 flex items-center">
           <div className="relative">
@@ -74,7 +74,7 @@ const MessageInput = () => {
         </div>
       )}
 
-      <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto flex space-x-4">
+      <form onSubmit={handleSendMessage} className="max-w-3xl mx-auto flex items-center gap-2 sm:gap-4">
         <input
           type="text"
           value={text}
@@ -82,7 +82,7 @@ const MessageInput = () => {
             setText(e.target.value);
             isSoundEnabled && playRandomKeyStrokeSound();
           }}
-          className="flex-1 bg-slate-800/50 border border-slate-700/50 rounded-lg py-2 px-4"
+          className="min-w-0 flex-1 bg-slate-800/70 border border-slate-700/50 rounded-2xl py-3 px-4 text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/70"
           placeholder="Type your message..."
         />
 
@@ -97,7 +97,7 @@ const MessageInput = () => {
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className={`bg-slate-800/50 text-slate-400 hover:text-slate-200 rounded-lg px-4 transition-colors ${imagePreview ? "text-cyan-500" : ""
+          className={`grid size-11 shrink-0 place-items-center bg-slate-800/70 text-slate-400 hover:text-slate-200 rounded-2xl transition-colors ${imagePreview ? "text-cyan-500" : ""
             }`}
         >
           <ImageIcon className="w-5 h-5" />
@@ -105,7 +105,7 @@ const MessageInput = () => {
         <button
           type="submit"
           disabled={isSendingMessage || (!text.trim() && !imagePreview)}
-          className="bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-lg px-4 py-2 font-medium hover:from-cyan-600 hover:to-cyan-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          className="grid size-11 shrink-0 place-items-center bg-gradient-to-r from-cyan-500 to-cyan-600 text-white rounded-2xl font-medium shadow-lg shadow-cyan-500/20 hover:from-cyan-600 hover:to-cyan-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isSendingMessage
             ? <LoaderIcon className="w-5 h-5 animate-spin" />

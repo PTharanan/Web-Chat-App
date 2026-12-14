@@ -31,9 +31,9 @@ const ChatContainer = () => {
   return (
     <>
       <ChatHeader />
-      <div className="flex-1 px-6 overflow-y-auto py-8">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3 py-5 sm:px-6 sm:py-8">
         {messages.length > 0 && !isMessagesLoading ? (
-          <div className="max-w-3xl mx-auto space-y-6">
+          <div className="max-w-3xl mx-auto space-y-4 sm:space-y-6">
             {messages.map((msg) => {
               const isOwnMessage = String(msg.senderId) === String(authUser.id);
               return (
@@ -42,14 +42,14 @@ const ChatContainer = () => {
                   className={`chat ${isOwnMessage ? "chat-end" : "chat-start"}`}
                 >
                   <div
-                    className={`chat-bubble relative ${isOwnMessage
+                  className={`chat-bubble relative max-w-[85vw] break-words sm:max-w-xl ${isOwnMessage
                       ? "bg-cyan-600 text-white"
                       : "bg-slate-800 text-slate-200"
                       }`}
                   >
                     {msg.image && (
                       <div className="relative">
-                        <img src={msg.image} alt="Shared" className="rounded-lg h-48 object-cover" />
+                        <img src={msg.image} alt="Shared" className="h-44 max-w-full rounded-lg object-cover sm:h-48" />
                         {msg.isOptimistic && (
                           <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/40">
                             <LoaderIcon className="size-6 animate-spin text-white" />

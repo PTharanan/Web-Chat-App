@@ -28,13 +28,13 @@ const ProfileHeader = () => {
   };
 
   return (
-    <div className="p-6 border-b border-slate-700/50">
+    <div className="border-b border-slate-700/50 px-4 py-4 sm:p-6">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           {/* AVATAR */}
           <div className="avatar">
             <button
-              className="size-14 rounded-full overflow-hidden relative group ring-2 ring-success ring-offset-2 ring-offset-base-100"
+              className="size-12 sm:size-14 rounded-full overflow-hidden relative group ring-2 ring-cyan-400 ring-offset-2 ring-offset-slate-800"
               onClick={() => fileInputRef.current.click()}
               disabled={isUpdateProfile}
             >
@@ -75,10 +75,10 @@ const ProfileHeader = () => {
         </div>
 
         {/* BUTTONS */}
-        <div className="flex gap-4 items-center">
+        <div className="flex gap-1 items-center sm:gap-2">
           {/* LOGOUT BTN */}
           <button
-            className="text-slate-400 hover:text-slate-200 transition-colors"
+            className="grid size-10 place-items-center rounded-xl text-slate-400 hover:bg-slate-700/70 hover:text-slate-200 transition-colors"
             onClick={logout}
           >
             <LogOutIcon className="size-5" />
@@ -86,7 +86,7 @@ const ProfileHeader = () => {
 
           {/* SOUND TOGGLE BTN */}
           <button
-            className="text-slate-400 hover:text-slate-200 transition-colors"
+            className="grid size-10 place-items-center rounded-xl text-slate-400 hover:bg-slate-700/70 hover:text-slate-200 transition-colors"
             onClick={() => {
               // play click sound before toggling
               mouseClickSound.currentTime = 0; // reset to start
