@@ -1,19 +1,33 @@
 import { create } from "zustand";
-import { axiosInstance } from "../lib/axios";
+import { axiosInstance, BACKEND_URL } from "../lib/axios";
 import toast from "react-hot-toast";
+import { io } from "socket.io-client";
 
-export const useAuthStore = create((set) => ({
+const BASE_URL = BACKEND_URL || "/";
+
+export const useAuthStore = create((set, get) => ({
+
     authUser: null,
     onlineUsers: [],
     isCheckingAuth: true,
     isSigningUp: false,
     isLoggingIn: false,
     isUpdateProfile: false,
+    socket: null,
 
     checkAuth: async () => {
         try {
             const res = await axiosInstance.get("/auth/check");
-            set({ authUser: res.data });
+            const user = res.data;
+
+            // Do not treat an HTML fallback page (or any malformed response) as
+            // an authenticated user when the API URL is configured incorrectly.
+            if (!user || typeof user !== "object" || !user.id) {
+                throw new Error("Invalid authentication response");
+            }
+
+            set({ authUser: user });
+            get().connectSocket();
         } catch (error) {
             if (error.response?.status !== 401) {
                 console.error("Error in authCheck: ", error);
@@ -48,6 +62,7 @@ export const useAuthStore = create((set) => ({
             const res = await axiosInstance.post("/auth/login", data);
             set({ authUser: res.data.data })
             toast.success("Login sucessfully!")
+            get().connectSocket()
 
         } catch (error) {
             toast.error(error.response?.data?.message || "Unable to login account")
@@ -58,13 +73,13 @@ export const useAuthStore = create((set) => ({
         }
     },
 
-    logout: async (data) => {
+    logout: async () => {
 
         try {
             await axiosInstance.post("/auth/logout");
             set({ authUser: null })
             toast.success("Logout sucessfully!")
-
+            get().disconnectSocket()
         } catch (error) {
             toast.error(error.response?.data?.message || "Unable to logout account")
             console.error("Error in logout:", error);
@@ -85,4 +100,32 @@ export const useAuthStore = create((set) => ({
             set({ isUpdateProfile: false })
         }
     },
+
+    connectSocket: () => {
+        const { authUser } = get();
+        if (!authUser || get().socket?.connected) {
+            return
+        }
+
+        const socket = io(BASE_URL, {
+            withCredentials: true,
+            autoConnect: false
+        })
+
+        socket.on("connect_error", (error) => {
+            console.error("Socket connection error:", error.message);
+        });
+
+        socket.connect()
+        set({ socket })
+
+        socket.on("getOnlineUsers", (userIds) => {
+            set({ onlineUsers: userIds })
+        })
+    },
+
+    disconnectSocket: () => {
+        get().socket?.disconnect();
+        set({ socket: null, onlineUsers: [] });
+    }
 }));

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import toast from "react-hot-toast"
 import { Link, useNavigate } from "react-router"
 import { useAuthStore } from "../store/useAuthStore.js"
 import { MessageCircleIcon, LockIcon, UserIcon, LoaderIcon, Eye, EyeOff } from "lucide-react";
